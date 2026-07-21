@@ -1,0 +1,76 @@
+{
+  "easa": {
+    "ad_id": "2025-0254R1",
+    "msn_constraints": [],
+    "applicability_groups": [
+      {
+        "models": [
+          "A320-211",
+          "A320-212",
+          "A320-214",
+          "A320-215",
+          "A320-216",
+          "A320-231",
+          "A320-232",
+          "A320-233"
+        ],
+        "excluded_if_modifications": [
+          "SB A320-57-1089 at Revision 04 embodied in service"
+        ]
+      },
+      {
+        "models": [
+          "A321-111",
+          "A321-112",
+          "A321-131"
+        ],
+        "excluded_if_modifications": []
+      }
+    ],
+    "required_modifications": [
+      "DET of LH and RH wing inner rear spars (MLG anchorage fitting and forward pintle fitting) per SB A320-57-1101 Rev 04",
+      "DET of LH and RH wing inner rear spars (MLG rib 5 fitting, anchorage fitting and forward pintle fitting) per SB A320-57-1126",
+      "Inspect wing rear spar Part A and Part B per SB A320-57-1088",
+      "Modify aeroplane per SB A320-57-1089 Rev 04",
+      "DET inspection of MLG retraction actuator fitting on rear spar per SB A320-57-1256"
+    ]
+  },
+  "faa": {
+    "ad_id": "2025-23-53",
+    "msn_constraints": [],
+    "applicability_groups": [
+      {
+        "models": [
+          "MD-11",
+          "MD-11F"
+        ],
+        "excluded_if_modifications": []
+      },
+      {
+        "models": [
+          "MD-10-10F",
+          "MD-10-30F"
+        ],
+        "excluded_if_modifications": []
+      },
+      {
+        "models": [
+          "DC-10-10",
+          "DC-10-10F",
+          "DC-10-15",
+          "DC-10-30",
+          "DC-10-30F",
+          "DC-10-40",
+          "DC-10-40F",
+          "KC-10A",
+          "KDC-10"
+        ],
+        "excluded_if_modifications": []
+      }
+    ],
+    "required_modifications": [
+      "Inspect airplane and perform all applicable corrective actions using a method approved by the Manager, AIR-520, Continued Operational Safety Branch, FAA",
+      "Further flight is prohibited until inspection and corrective actions are performed"
+    ]
+  }
+}

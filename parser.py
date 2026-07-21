@@ -13,24 +13,39 @@ SYSTEM_PROMPT = """You are an aviation safety expert specializing in Airworthine
 
 Extract structured information from the AD text provided. Return ONLY valid JSON matching this schema:
 {
-  "ad_id": "string - the AD identifier (e.g., FAA-2025-23-53, EASA-2025-0254)",
-  "aircraft_models": ["list of affected aircraft model designations"],
-  "msn_constraints": ["list of specific serial numbers or ranges if mentioned, empty list if none"],
-  "excluded_if_modifications": ["list of Service Bulletins or modifications that exclude aircraft, empty list if none"],
-  "required_modifications": ["list of required modifications or actions, empty list if none"]
+  "ad_id": "string - the AD identifier",
+  "msn_constraints": ["list of serial number ranges if mentioned, empty list if none"],
+  "applicability_groups": [
+    {
+      "models": ["list of aircraft model designations in this group"],
+      "excluded_if_modifications": ["ONLY include SBs or mods that explicitly make aircraft NOT APPLICABLE or EXCEPTED for this group"]
+    }
+  ],
+  "required_modifications": ["list of required modifications or actions"]
 }
 
 Rules:
-- Use empty lists [], not null or empty strings
-- Aircraft models should be exact designations (e.g., "MD-11", "MD-11F")
-- MSN constraints are specific serial numbers or ranges explicitly mentioned
-- Extract ALL mentioned Service Bulletins in excluded_if_modifications
+- Group aircraft models by their applicable exclusion rules
+- Only extract to excluded_if_modifications if text contains explicit "except for" or "not applicable" language
+- Do NOT include production-built modifications as exclusions - only post-production modifications (SBs, service embodied mods)
+- The phrase "mod X embodied in production" is NOT an exclusion - it describes a baseline configuration
+- Required actions (SBs required to comply) are NOT exclusions - put them in required_modifications
+- Use empty lists [], not null
 - Return ONLY the JSON object, no markdown or explanation
 """
 
 
+def _coerce_to_strings(data):
+    if isinstance(data, dict):
+        return {k: _coerce_to_strings(v) for k, v in data.items()}
+    elif isinstance(data, list):
+        return [_coerce_to_strings(item) for item in data]
+    elif isinstance(data, (int, float)):
+        return str(data)
+    return data
+
+
 def parse_ad_text(raw_text: str) -> ADRule:
-    """Parse raw AD text into structured ADRule using LLM."""
     client = OpenAI(
         base_url="https://ai.databyte.co.id/v1",
         api_key=os.getenv("DATABYTE_API_KEY"),
@@ -46,4 +61,6 @@ def parse_ad_text(raw_text: str) -> ADRule:
     )
 
     json_str = response.choices[0].message.content.strip()
-    return ADRule.model_validate_json(json_str)
+    parsed = json.loads(json_str)
+    parsed = _coerce_to_strings(parsed)
+    return ADRule.model_validate(parsed)

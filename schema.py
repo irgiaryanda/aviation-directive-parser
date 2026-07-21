@@ -3,11 +3,13 @@
 from pydantic import BaseModel
 
 
-class ADRule(BaseModel):
-    """Schema for extracted AD applicability rules."""
-
-    ad_id: str
-    aircraft_models: list[str]
-    msn_constraints: list[str]
+class ApplicabilityGroup(BaseModel):
+    models: list[str]
     excluded_if_modifications: list[str]
+
+
+class ADRule(BaseModel):
+    ad_id: str
+    msn_constraints: list[str]
+    applicability_groups: list[ApplicabilityGroup]
     required_modifications: list[str]
