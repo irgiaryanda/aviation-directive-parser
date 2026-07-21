@@ -26,10 +26,9 @@ Extract structured information from the AD text provided. Return ONLY valid JSON
 
 Rules:
 - Group aircraft models by their applicable exclusion rules
-- Only extract to excluded_if_modifications if text contains explicit "except for" or "not applicable" language
-- Do NOT include production-built modifications as exclusions - only post-production modifications (SBs, service embodied mods)
-- The phrase "mod X embodied in production" is NOT an exclusion - it describes a baseline configuration
-- Required actions (SBs required to comply) are NOT exclusions - put them in required_modifications
+- Extract ALL modifications that act as exclusions or exceptions: both Service Bulletins (SB) AND production modifications (e.g., "mod 24591")
+- The phrase "mod X embodied in production" IS an exclusion if it makes aircraft not applicable
+- Only extract to excluded_if_modifications if text describes an aircraft configuration that makes the AD not applicable
 - Use empty lists [], not null
 - Return ONLY the JSON object, no markdown or explanation
 """
