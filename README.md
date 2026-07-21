@@ -29,3 +29,12 @@ pip install -r requirements.txt
 
 # Run the pipeline
 python main.py
+
+## Outputs
+
+Running the pipeline automatically generates physical artifacts in the `output/` directory:
+
+- `output/extracted_rules.json` - Raw LLM extraction for auditability
+- `output/evaluation_results.csv` - Final compliance matrix with all aircraft evaluations
+
+The pipeline includes automated mathematical validation via 13 strict `assert` statements in `main.py` to verify exact business logic outcomes.

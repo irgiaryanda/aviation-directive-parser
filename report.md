@@ -15,6 +15,8 @@ This approach provides:
 - Deterministic output validation
 - Prevention of schema drift through strict type enforcement
 
+**Nested Schema Design:** The architecture pivoted from a flat data structure to a nested schema using `ApplicabilityGroup` models. Aircraft-specific rules are isolated within their respective groups, preventing model-specific exclusions (e.g., A320 mods vs A321 mods) from colliding. Each group contains its own `excluded_if_modifications` list, ensuring that exclusion logic remains scoped to the appropriate aircraft population.
+
 ### Evaluation Logic
 
 The `evaluator.py` module implements straightforward boolean logic:
@@ -24,11 +26,23 @@ The `evaluator.py` module implements straightforward boolean logic:
 
 The matching uses case-insensitive substring comparison with numeric code extraction for robustness.
 
+### Automated Validation & Artifacts
+
+Pipeline correctness is proven through 13 strict `assert` statements in `main.py` validating exact business logic outcomes (Affected / Not affected / Not applicable). Each aircraft-modification combination is evaluated against both EASA and FAA ADs, with assertions verifying the computed result matches the expected result.
+
+Intermediate LLM extractions and final results are persisted to disk:
+- `output/extracted_rules.json` - Raw structured output from the LLM for auditability
+- `output/evaluation_results.csv` - Final compliance matrix for downstream system ingestion
+
+This artifact persistence ensures the pipeline's output can be audited, reviewed, and integrated into other compliance systems.
+
 ## 2. Challenges
 
 Aviation PDFs are inherently messy: inconsistent table formatting, varying terminology across regulatory bodies (EASA vs FAA), and legacy document structures. Writing regex patterns to handle every variation would require hundreds of rules and constant maintenance.
 
 Instead, the LLM handles semantic understanding while Pydantic constrains the output. This hybrid approach captures the flexibility needed for varied document formats while maintaining deterministic validation at the output boundary.
+
+**Prompt Engineering for Exclusions:** A critical challenge emerged when the LLM failed to recognize "production-built modifications" as valid exclusions. The model initially interpreted phrases like "mod 24591 embodied in production" as baseline configurations rather than exceptions. Precision prompting was implemented to explicitly instruct the model to extract both Service Bulletins and production modifications (e.g., "mod 24591") as valid exceptions, eliminating false positives where excluded aircraft would incorrectly be marked "Affected".
 
 ## 3. Limitations
 
