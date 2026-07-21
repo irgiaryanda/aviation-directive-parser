@@ -29,7 +29,7 @@ pip install -r requirements.txt
 
 # Run the pipeline
 python main.py
-
+```
 ## Outputs
 
 Running the pipeline automatically generates physical artifacts in the `output/` directory:
